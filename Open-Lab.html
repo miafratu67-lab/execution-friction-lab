@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Execution Friction Lab · Fieldwork Labs</title><style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#10171b;--sheet:#172126;--well:#11191e;--ink:#f1f4ee;--muted:#aab9bb;--line:#344349;--accent:#b7f1cc;--other:#f3bf89;--radius:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:4px}
+button,input,select{font:inherit}
+button,a,input,select{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.wrap{width:min(1240px,calc(100% - 52px));margin:auto}
+header{border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px}
+.brand{font-weight:750;text-decoration:none;color:var(--ink);letter-spacing:-.02em}
+.brand i{display:inline-block;width:8px;height:8px;background:var(--accent);margin-right:9px;transform:rotate(45deg)}
+.tag,.axis-heading,.discipline{font:600 .77rem/1.45 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.intro{padding:55px 0 31px;max-width:790px}
+h1{font-size:clamp(2.9rem,7.2vw,6.9rem);font-weight:660;letter-spacing:-.075em;line-height:.94;margin:9px 0 23px}
+p{margin:0 0 15px}.intro p{font-size:1.13rem;color:var(--muted);max-width:65ch}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,310px);gap:18px;align-items:start}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:var(--radius);padding:19px;min-width:0}
+.panel h2{margin:0 0 4px;font-size:1.1rem;letter-spacing:-.02em}
+.chart{margin:0 0 12px;background:var(--well);border:1px solid var(--line);border-radius:8px;padding:9px 9px 4px}
+.chart:last-child{margin-bottom:0}
+.chart figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin:1px 5px 1px;color:var(--muted);font-size:.87rem}
+canvas{display:block;width:100%;height:220px}
+.chart.compact canvas{height:152px}
+.chart.square canvas{height:250px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
+.metric{padding:10px 12px;border:1px solid var(--line);border-radius:7px;min-width:0}
+.metric b{display:block;color:var(--accent);font:600 clamp(.9rem,2.1vw,1.25rem)/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+.metric span{font-size:.79rem;color:var(--muted)}
+.legend{display:inline-flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.dot.alt{background:var(--other)}
+.fields{display:grid;gap:15px;margin:18px 0}
+.field{display:grid;gap:5px;min-width:0}
+.field label,.field-label{font-size:.88rem;display:flex;align-items:baseline;justify-content:space-between;gap:7px}
+output{color:var(--accent);font-family:ui-monospace,monospace}
+input[type=range]{width:100%;margin:4px 0;accent-color:var(--accent)}
+input[type=number],select{background:var(--well);color:var(--ink);width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input[type=file]{width:100%;font-size:.82rem;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{cursor:pointer;background:var(--accent);color:#122119;padding:7px 12px;border:1px solid transparent;border-radius:6px;font-size:.86rem;font-weight:700}
+button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+button:hover{filter:brightness(1.12)}
+.note,.source,.error{font-size:.85rem;color:var(--muted);margin:11px 0 0}
+.error{color:#ffc2ad}
+details{border-top:1px solid var(--line);margin-top:15px;padding-top:11px}
+summary{cursor:pointer;font-size:.9rem}
+.scrub{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.scrub label,.scrub output{font-size:.83rem;white-space:nowrap}
+.scrub input{flex:1;min-width:30px}
+footer{margin:44px 0 26px;color:var(--muted);font-size:.82rem}
+.home .intro{padding:70px 0 38px}
+.home h1{max-width:850px}
+.catalogue{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.card{grid-column:span 2;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:18px;color:var(--ink);text-decoration:none;min-width:0}
+.card:nth-child(n+4){grid-column:span 3}.card:hover{border-color:var(--accent)}
+.card h2{font-size:1.46rem;letter-spacing:-.045em;margin:7px 0}
+.card p{color:var(--muted);margin:0}
+.card canvas{height:91px;margin:0 0 12px;background:var(--well);border-radius:7px}
+body.synapse{--bg:#0f1720;--sheet:#172331;--well:#101924;--line:#334658;--accent:#86e3ff;--other:#ffc48b}
+body.breath{--bg:#191522;--sheet:#251e32;--well:#1c1726;--line:#473954;--accent:#f4a9ce;--other:#aaafff}
+body.belief{--bg:#14182a;--sheet:#1b2239;--well:#131a2e;--line:#374466;--accent:#b3c8ff;--other:#ffc27f}
+body.market{--bg:#111917;--sheet:#182420;--well:#111c19;--line:#354b43;--accent:#9ce4ba;--other:#eacf8e}
+body.ecology{--bg:#191a14;--sheet:#22261a;--well:#181b13;--line:#414831;--accent:#d3ea92;--other:#f6b078}
+@media(max-width:760px){.wrap{width:calc(100% - 28px)}.layout{grid-template-columns:1fr}.layout aside{grid-row:1}.intro,.home .intro{padding:36px 0 22px}.panel{padding:12px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.catalogue{grid-template-columns:1fr}.card,.card:nth-child(n+4){grid-column:1}.tag{letter-spacing:.045em}}
+</style></head>
+<body class="market">
+<header><nav class="wrap"><a class="brand" href="./Open-Lab.html"><i></i>Fieldwork Labs</a><span class="tag">Quantitative research</span></nav></header>
+<main class="wrap">
+<section class="intro"><h1>Execution Friction Lab</h1><p>Replay a moving-average strategy under fees, slippage and delayed execution. Compare its net equity with buy-and-hold.</p></section>
+<div class="layout">
+<section class="panel" aria-label="Experiment results"><div class="metrics"></div><figure class="chart "><figcaption><strong>Equity since evaluation start</strong><span>Green strategy · sand buy-and-hold</span></figcaption><canvas id="a" role="img" aria-label="Equity since evaluation start"></canvas></figure><figure class="chart compact"><figcaption><strong>Position and fills</strong><span>Evaluation bar index</span></figcaption><canvas id="b" role="img" aria-label="Position and fills"></canvas></figure></section>
+<aside class="panel"><h2>Experiment settings</h2><div class="fields"></div><div class="field"><label for="csv">Import historical CSV</label><input type="file" id="csv" accept=".csv,text/csv"></div><p class="note" id="data-source">Synthetic prices</p><p class="note" id="dates"></p>
+<p class="error" role="status"></p><div class="actions" style="margin-top:12px">
+<button id="run" type="button">Run</button><button class="secondary" id="reset" type="button">Reset</button>
+<button class="secondary" id="export" type="button">Export CSV</button></div>
+<details><summary>Model and limitations</summary><p class="note">A long-or-cash crossover uses data available at least one close before execution. Equity earns the previous position’s close-to-close return. Position changes incur fee plus slippage at the execution close. The initial 70% is excluded from reported results, subject to lookback warm-up. Buy-and-hold pays one entry cost. Ending positions are marked to market without forced liquidation.</p><p class="note">Default prices are synthetic. Import adjusted daily closes for a historical experiment. Manual retuning can overfit the evaluation slice. Fixed costs approximate execution, omitting the order book, market impact, spreads that change over time and taxes. There is no order placement.</p><p class="source"><a href="https://github.com/abides-sim/abides" rel="noreferrer">ABIDES</a> · <a href="https://github.com/nkaz001/hftbacktest" rel="noreferrer">HftBacktest</a> · <a href="https://arxiv.org/abs/1904.12066" rel="noreferrer">Byrd et al., 2019</a></p></details></aside>
+</div></main><footer class="wrap">Fieldwork Labs · Browser-based research experiments</footer><script>
+'use strict';
+function parseCsv(text) {
+  const lines = text.trim().split(/\r?\n/);
+  const fields = line => line.split(/[,;]/).map(value => value.trim().replace(/^"|"$/g, ""));
+  const header = fields(lines.shift()).map(value => value.toLowerCase().replace(/^\uFEFF/, ""));
+  const dateColumn = header.indexOf("date");
+  const closeColumn = header.indexOf("close");
+  if (dateColumn < 0 || closeColumn < 0) throw Error("CSV requires date and close columns.");
+  const bars = lines.filter(line => line.trim()).map((line, index) => {
+    const row = fields(line);
+    const date = row[dateColumn];
+    const close = Number(row[closeColumn]);
+    const timestamp = Date.parse(date);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(timestamp)
+        || new Date(timestamp).toISOString().slice(0, 10) !== date
+        || !Number.isFinite(close) || close <= 0) throw Error("Invalid date or price on line " + (index + 2) + ".");
+    return {date, close};
+  });
+  if (bars.length < 80 || bars.length > 10000) throw Error("Use 80–10,000 daily observations.");
+  for (let index = 1; index < bars.length; index++) {
+    if (bars[index].date <= bars[index - 1].date) throw Error("Sort by ascending date and remove duplicate dates.");
+  }
+  return bars;
+}
+
+function synthetic(seed = 13) {
+  let state = seed >>> 0;
+  let price = 100;
+  return Array.from({length: 360}, (_, i) => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    const regime = [0.0022, -0.0027, 0.003, -0.0012, 0.002][Math.floor(i / 72)];
+    price *= Math.exp(regime + (state / 2 ** 32 - 0.5) * 0.045);
+    return {date: new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10), close: price};
+  });
+}
+
+function simulate(bars, {fast, slow, fee, slippage, lag}) {
+  if (!(fast < slow && slow < bars.length && lag >= 1)) throw Error("Fast window must be shorter than slow window.");
+  const cumulative = [0];
+  for (const bar of bars) cumulative.push(cumulative.at(-1) + bar.close);
+  const signal = (index, window) => (cumulative[index + 1] - cumulative[index + 1 - window]) / window;
+  const start = Math.max(slow - 1 + lag, Math.floor(bars.length * 7 / 10));
+  if (start >= bars.length - 1) throw Error("Use a shorter lookback or execution delay.");
+  const unitCost = (fee + slippage) / 10000;
+  let equity = 1;
+  let peak = 1;
+  let position = 0;
+  let fills = 0;
+  let maxDrawdown = 0;
+  const trace = [];
+  for (let index = start; index < bars.length; index++) {
+    const bar = bars[index];
+    if (position) equity *= bar.close / bars[index - 1].close;
+    const known = index - lag;
+    const target = Number(signal(known, fast) > signal(known, slow));
+    if (target !== position) {
+      fills++;
+      equity *= 1 - unitCost;
+      position = target;
+    }
+    peak = Math.max(peak, equity);
+    maxDrawdown = Math.max(maxDrawdown, 1 - equity / peak);
+    trace.push({...bar, equity, benchmark: (1 - unitCost) * bar.close / bars[start].close,
+      position, signalDate: bars[known].date});
+  }
+  return {trace, fills, maxDrawdown, net: equity - 1, start};
+}
+
+const css = name => getComputedStyle(document.body).getPropertyValue('--' + name).trim();
+const fmt = (number, digits = 2) => number == null ? '—' : number.toFixed(digits);
+
+function plane(canvas, xmax, ymin, ymax, xmin = 0, config = {}) {
+  const scale = Math.min(2, devicePixelRatio || 1);
+  const {width, height} = canvas.getBoundingClientRect();
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  const left = config.unframed ? 0 : 46;
+  const top = config.unframed ? 0 : 12;
+  const right = width - (config.unframed ? 0 : 15);
+  const bottom = height - (config.unframed ? 0 : 26);
+  const x = val => left + (val - xmin) / (xmax - xmin || 1) * (right - left);
+  const y = val => bottom - (val - ymin) / (ymax - ymin || 1) * (bottom - top);
+  if (!config.unframed) {
+    ctx.font = '11px ui-monospace, monospace';
+    ctx.fillStyle = css('muted');
+    ctx.strokeStyle = css('line');
+    for (let step = 0; step <= 4; step++) {
+      const a = xmin + (xmax - xmin) * step / 4;
+      const b = ymin + (ymax - ymin) * step / 4;
+      ctx.beginPath();
+      ctx.moveTo(left, y(b)); ctx.lineTo(right, y(b)); ctx.stroke();
+      ctx.fillText(config.yLabels?.[step] ?? String(+b.toFixed(2)), 3, y(b) + 3);
+      const label = String(+a.toFixed(2));
+      ctx.fillText(label, Math.min(x(a) - 4, width - ctx.measureText(label).width), height - 5);
+    }
+  }
+  function line(values, color, weight = 2) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = weight;
+    ctx.beginPath();
+    let previous = false;
+    for (const [a, b] of values) {
+      if (!Number.isFinite(b)) { previous = false; continue; }
+      if (previous) ctx.lineTo(x(a), y(b));
+      else ctx.moveTo(x(a), y(b));
+      previous = true;
+    }
+    ctx.stroke();
+  }
+  return {ctx, width, height, x, y, line};
+}
+
+function saveCsv(rows, file) {
+  if (!rows.length) return;
+  const keys = Object.keys(rows[0]);
+  const data = [keys.join(','), ...rows.map(row => keys.map(k => row[k] ?? '').join(','))].join('\n');
+  const url = URL.createObjectURL(new Blob([data], {type: 'text/csv'}));
+  const link = Object.assign(document.createElement('a'), {href: url, download: file});
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function setup(config, calculate, render) {
+  const fields = document.querySelector('.fields');
+  const note = document.querySelector('.error');
+  const controls = new Map();
+  const key = 'fieldwork.v1.' + config.id;
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem(key) ?? '{}') ?? {}; } catch {}
+  for (const [id, label, min, max, step, initial, suffix = ''] of config.controls) {
+    const input = Object.assign(document.createElement('input'), {
+      type: id === 'seed' ? 'number' : 'range', id, min, max, step, value: initial
+    });
+    const recovered = Number(stored[id]);
+    if (Number.isFinite(recovered) && recovered >= min && recovered <= max) input.value = recovered;
+    const wrap = Object.assign(document.createElement('div'), {className:'field'});
+    const caption = document.createElement('label');
+    caption.htmlFor = id;
+    caption.textContent = label;
+    const output = document.createElement('output');
+    output.htmlFor = id;
+    caption.append(output);
+    wrap.append(caption, input);
+    fields.append(wrap);
+    controls.set(id, {input, initial, output, suffix});
+  }
+  let result;
+  const state = {step:0};
+  const playback = document.querySelector('#play');
+  const scrub = document.querySelector('#step');
+  let timer;
+  const stop = () => {
+    clearInterval(timer);
+    timer = undefined;
+    if (playback) playback.textContent = 'Play';
+  };
+  function draw() {
+    if (!result) return;
+    if (scrub) {
+      scrub.value = state.step;
+      document.querySelector('#step-value').value = state.step;
+    }
+    render(result, state);
+  }
+  function run() {
+    const values = {};
+    for (const [id, {input, initial, output, suffix}] of controls) {
+      const number = input.valueAsNumber;
+      values[id] = Number.isFinite(number) ? Math.max(+input.min, Math.min(+input.max, number)) : initial;
+      output.value = values[id] + suffix;
+    }
+    stop();
+    try {
+      result = calculate(values);
+      note.textContent = '';
+      if (scrub) {
+        scrub.max = result.frames;
+        state.step = config.startAtEnd ? result.frames : 0;
+      }
+      try { localStorage.setItem(key, JSON.stringify(values)); } catch {}
+      draw();
+    } catch (error) {
+      note.textContent = error.message;
+    }
+  }
+  for (const {input} of controls.values()) input.addEventListener('change', run);
+  document.querySelector('#run').addEventListener('click', run);
+  document.querySelector('#reset').addEventListener('click', () => {
+    for (const {input, initial} of controls.values()) input.value = initial;
+    config.reset?.();
+    run();
+  });
+  document.querySelector('#export').addEventListener('click', () => {
+    if (result) saveCsv(result.csv, config.id + '-results.csv');
+  });
+  if (scrub) {
+    scrub.addEventListener('input', () => { stop(); state.step = Number(scrub.value); draw(); });
+    playback.addEventListener('click', () => {
+      if (timer) { stop(); return; }
+      if (state.step >= Number(scrub.max)) state.step = 0;
+      playback.textContent = 'Pause';
+      draw();
+      timer = setInterval(() => {
+        state.step++;
+        draw();
+        if (state.step >= Number(scrub.max)) stop();
+      }, config.interval ?? 150);
+    });
+  }
+  let frame;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(draw);
+  });
+  run();
+  return {run, note};
+}
+
+function metrics(values) {
+  const parent = document.querySelector('.metrics');
+  parent.replaceChildren();
+  for (const [label, value] of values) {
+    const item = Object.assign(document.createElement('div'), {className:'metric'});
+    item.append(Object.assign(document.createElement('b'), {textContent:value}),
+      Object.assign(document.createElement('span'), {textContent:label}));
+    parent.append(item);
+  }
+}
+
+function series(canvas, rows, fields, range, index = i => i, config) {
+  const coordinate = rows.map((row, i) => index(i, row));
+  const chart = plane(canvas, coordinate.at(-1), range[0], range[1], coordinate[0], config);
+  for (const [field, color] of fields) {
+    chart.line(rows.map((row, i) => [coordinate[i], row[field]]), css(color));
+  }
+  return chart;
+}
+
+
+const upload = document.querySelector('#csv');
+const source = document.querySelector('#data-source');
+let bars = synthetic();
+let pending = 0;
+const lab = setup({
+  id:'market', controls:[['fast','Fast window',2,28,1,8,' bars'],['slow','Slow window',10,70,1,26,' bars'],
+    ['fee','Fee per fill',0,50,1,8,' bps'],['slippage','Slippage per fill',0,100,1,12,' bps'],
+    ['lag','Execution lag',1,5,1,1,' bars']],
+  reset() {pending++; bars = synthetic(); upload.value = ''; source.textContent = 'Synthetic prices';}
+}, values => {
+  const result = simulate(bars,values);
+  return {...result,csv:result.trace};
+}, result => {
+  metrics([['Net return',fmt(100*result.net)+'%'],['Maximum drawdown',fmt(100*result.maxDrawdown)+'%'],['Fills',result.fills]]);
+  const prices = result.trace.flatMap(row=>[row.equity,row.benchmark]);
+  const min = Math.min(1,...prices);
+  const max = Math.max(1,...prices);
+  series(document.querySelector('#a'),result.trace,[['equity','accent'],['benchmark','other']],[min*.985,max*1.015]);
+  const chart = series(document.querySelector('#b'),result.trace,[['position','accent']],[-.1,1.1],
+    undefined,{yLabels:['','Cash','','Long','']});
+  for (let i=0;i<result.trace.length;i++) {
+    const current = result.trace[i].position;
+    const previous = result.trace[i-1]?.position ?? 0;
+    if (current !== previous) chart.line([[i,0],[i,1]],css('other'),1);
+  }
+  document.querySelector('#dates').textContent =
+    result.trace[0].date + ' to ' + result.trace.at(-1).date;
+});
+upload.addEventListener('change', async () => {
+  if (!upload.files.length) return;
+  const request = ++pending;
+  try {
+    const file = upload.files[0];
+    if (file.size > 2_000_000) throw Error('CSV exceeds 2 MB.');
+    const imported = parseCsv(await file.text());
+    if (request !== pending) return;
+    bars = imported;
+    source.textContent = 'Imported CSV · ' + bars.length + ' bars';
+    lab.run();
+  } catch (error) {
+    if (request === pending) lab.note.textContent = error.message;
+  }
+});
+</script></body></html>
